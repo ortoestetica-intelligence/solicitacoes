@@ -53,15 +53,19 @@
       <label for="area">Clínica ou área</label>
       <select id="area">
         <option value="">Selecione…</option>
-        <option>Unidade 1</option>
-        <option>Unidade 2</option>
-        <option>Unidade 3</option>
+        <option>Unidade</option>
         <option>Financeiro</option>
         <option>Comercial / Atendimento</option>
         <option>Diretoria</option>
         <option>Outra</option>
       </select>
       <div class="err">Selecione a clínica ou área.</div>
+    </div>
+
+    <div class="f hide" id="f-qual">
+      <label for="qual" id="qual-label">Nome da unidade</label>
+      <input id="qual" placeholder="Digite o nome da unidade">
+      <div class="err">Informe o nome.</div>
     </div>
 
     <div class="f" id="f-pedido">
@@ -113,6 +117,13 @@ const WHATSAPP = "5581991849271"; // número que recebe as solicitações: só d
 const $ = id => document.getElementById(id);
 let url = "";
 
+$('area').addEventListener('change', () => {
+  const a = $('area').value, show = a === 'Unidade' || a === 'Outra';
+  $('f-qual').classList.toggle('hide', !show);
+  $('qual-label').textContent = a === 'Outra' ? 'Qual área?' : 'Nome da unidade';
+  $('qual').placeholder = a === 'Outra' ? 'Digite o nome da área' : 'Digite o nome da unidade';
+  if (show) $('qual').focus();
+});
 document.querySelectorAll('input[name=u]').forEach(r => r.onchange = () =>
   $('f-porque').classList.toggle('hide', !$('urg').checked));
 document.querySelectorAll('input,select,textarea').forEach(el => {
@@ -124,7 +135,8 @@ $('f').onsubmit = e => {
   e.preventDefault();
   const v = id => $(id).value.trim();
   const urg = $('urg').checked;
-  const req = ['nome','area','pedido'].concat(urg ? ['porque'] : []);
+  const temQual = !$('f-qual').classList.contains('hide');
+  const req = ['nome','area'].concat(temQual ? ['qual'] : [], ['pedido'], urg ? ['porque'] : []);
   let first = null;
   req.forEach(id => { const bad = !v(id); $('f-'+id).classList.toggle('bad', bad); if (bad && !first) first = $(id); });
   const uso = document.querySelector('input[name=uso]:checked');
@@ -140,7 +152,7 @@ $('f').onsubmit = e => {
     urg ? `⚠ *URGENTE*: ${v('porque')}` : null,
     ``,
     `*Nome:* ${v('nome')}`,
-    `*Clínica/área:* ${v('area')}`,
+    `*Clínica/área:* ${temQual ? v('area') + ' — ' + v('qual') : v('area')}`,
     `*Uso:* ${uso.value}`,
     ``,
     `*Pedido:*`,
@@ -156,7 +168,7 @@ $('f').onsubmit = e => {
 
 $('again').onclick = () => window.open(url, '_blank');
 $('nova').onclick = () => {
-  $('f').reset(); $('f-porque').classList.add('hide');
+  $('f').reset(); $('f-porque').classList.add('hide'); $('f-qual').classList.add('hide');
   document.querySelectorAll('.bad').forEach(b => b.classList.remove('bad'));
   $('done').classList.add('hide'); $('f').classList.remove('hide');
 };
