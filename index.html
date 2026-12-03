@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solicitação | Ortoestética Intelligence</title>
+<style>
+  :root{--brand:#0f6e6a;--soft:#e3f2f0;--ink:#16232a;--muted:#62717a;--line:#dbe2e4;--err:#b3261e;--warn:#fbeee2}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:#f3f6f6;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;display:flex;justify-content:center;padding:24px 14px}
+  .card{width:100%;max-width:480px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px 22px}
+  small{color:var(--brand);font-weight:600;letter-spacing:.05em;font-size:12px}
+  h1{margin:4px 0 4px;font-size:22px}
+  .sub{margin:0 0 22px;color:var(--muted);font-size:14px}
+  .f{margin-bottom:18px}
+  label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+  input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:inherit}
+  textarea{min-height:120px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--soft);border-color:var(--brand)}
+  .err{display:none;color:var(--err);font-size:13px;margin-top:5px}
+  .bad .err{display:block}
+  .bad input,.bad select,.bad textarea{border-color:var(--err)}
+  .bad .seg span{border-color:var(--err)}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg label{margin:0;position:relative}
+  .seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+  .seg span{display:block;text-align:center;padding:11px;border:1px solid var(--line);border-radius:10px;font-weight:500;cursor:pointer}
+  .seg input:checked+span{background:var(--soft);border-color:var(--brand);color:var(--brand)}
+  .seg input#urg:checked+span{background:var(--warn);border-color:#a4561a;color:#6e390f}
+  .seg input:focus-visible+span{outline:2px solid var(--brand)}
+  .hide{display:none}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+  button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--brand);color:#fff;font-weight:600;font-size:16px;font-family:inherit;cursor:pointer}
+  .ok{text-align:center}
+  .proto{font-size:20px;font-weight:700;color:var(--brand);margin:6px 0 16px}
+  .link{background:none;color:var(--brand);border:1px solid var(--brand);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="card">
+  <form id="f" novalidate>
+    <small>ORTOESTÉTICA INTELLIGENCE</small>
+    <h1>Nova solicitação</h1>
+    <p class="sub">Leva menos de 1 minuto. A prioridade é definida na triagem diária.</p>
+
+    <div class="f" id="f-nome">
+      <label for="nome">Seu nome</label>
+      <input id="nome" autocomplete="name">
+      <div class="err">Informe seu nome.</div>
+    </div>
+
+    <div class="f" id="f-area">
+      <label for="area">Clínica ou área</label>
+      <select id="area">
+        <option value="">Selecione…</option>
+        <option>Unidade 1</option>
+        <option>Unidade 2</option>
+        <option>Unidade 3</option>
+        <option>Financeiro</option>
+        <option>Comercial / Atendimento</option>
+        <option>Diretoria</option>
+        <option>Outra</option>
+      </select>
+      <div class="err">Selecione a clínica ou área.</div>
+    </div>
+
+    <div class="f" id="f-pedido">
+      <label for="pedido">O que você precisa?</label>
+      <textarea id="pedido" placeholder="Explique o pedido e por que ele é importante. Se for erro, diga onde aconteceu."></textarea>
+      <div class="err">Descreva o que você precisa.</div>
+    </div>
+
+    <div class="f" id="f-uso">
+      <label>Quem vai usar?</label>
+      <div class="seg">
+        <label><input type="radio" name="uso" value="Uso comum"><span>Uso comum</span></label>
+        <label><input type="radio" name="uso" value="Uso individual"><span>Uso individual</span></label>
+      </div>
+      <div class="hint">Comum = várias clínicas ou áreas. Individual = só você ou sua área.</div>
+      <div class="err">Escolha uma opção.</div>
+    </div>
+
+    <div class="f">
+      <label>É urgente?</label>
+      <div class="seg">
+        <label><input type="radio" name="u" value="Não" checked><span>Não</span></label>
+        <label><input type="radio" name="u" value="Sim" id="urg"><span>Sim, está parado</span></label>
+      </div>
+      <div class="hint">Urgente = operação parada ou paciente impactado agora.</div>
+    </div>
+
+    <div class="f hide" id="f-porque">
+      <label for="porque">O que está parado?</label>
+      <input id="porque" placeholder="Ex.: não conseguimos fechar o caixa">
+      <div class="err">Conte o que está parado.</div>
+    </div>
+
+    <button type="submit">Enviar solicitação</button>
+  </form>
+
+  <div id="done" class="ok hide">
+    <small>SOLICITAÇÃO GERADA</small>
+    <div class="proto" id="proto"></div>
+    <p class="sub">O WhatsApp vai abrir com a mensagem pronta. Toque em enviar para concluir. Guarde o protocolo para acompanhar.</p>
+    <button type="button" id="again">Abrir WhatsApp novamente</button>
+    <button type="button" class="link" id="nova">Nova solicitação</button>
+  </div>
+</div>
+
+<script>
+const WHATSAPP = "5581991849271"; // número que recebe as solicitações: só dígitos, com 55 + DDD. Ex.: "5581999999999"
+
+const $ = id => document.getElementById(id);
+let url = "";
+
+document.querySelectorAll('input[name=u]').forEach(r => r.onchange = () =>
+  $('f-porque').classList.toggle('hide', !$('urg').checked));
+document.querySelectorAll('input,select,textarea').forEach(el => {
+  el.addEventListener('input', () => el.closest('.f')?.classList.remove('bad'));
+  el.addEventListener('change', () => el.closest('.f')?.classList.remove('bad'));
+});
+
+$('f').onsubmit = e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim();
+  const urg = $('urg').checked;
+  const req = ['nome','area','pedido'].concat(urg ? ['porque'] : []);
+  let first = null;
+  req.forEach(id => { const bad = !v(id); $('f-'+id).classList.toggle('bad', bad); if (bad && !first) first = $(id); });
+  const uso = document.querySelector('input[name=uso]:checked');
+  $('f-uso').classList.toggle('bad', !uso);
+  if (!uso && !first) first = document.querySelector('input[name=uso]');
+  if (first) { first.focus(); return; }
+
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  const proto = `OI-${p(d.getDate())}${p(d.getMonth()+1)}-${p(d.getHours())}${p(d.getMinutes())}-${Math.random().toString(36).slice(2,5).toUpperCase()}`;
+  const txt = [
+    `*Solicitação Ortoestética Intelligence*`,
+    `Protocolo: ${proto}`,
+    urg ? `⚠ *URGENTE*: ${v('porque')}` : null,
+    ``,
+    `*Nome:* ${v('nome')}`,
+    `*Clínica/área:* ${v('area')}`,
+    `*Uso:* ${uso.value}`,
+    ``,
+    `*Pedido:*`,
+    v('pedido')
+  ].filter(x => x !== null).join('\n');
+
+  url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(txt)}`;
+  $('proto').textContent = proto;
+  $('f').classList.add('hide');
+  $('done').classList.remove('hide');
+  window.open(url, '_blank');
+};
+
+$('again').onclick = () => window.open(url, '_blank');
+$('nova').onclick = () => {
+  $('f').reset(); $('f-porque').classList.add('hide');
+  document.querySelectorAll('.bad').forEach(b => b.classList.remove('bad'));
+  $('done').classList.add('hide'); $('f').classList.remove('hide');
+};
+</script>
+</body>
+</html>
