@@ -114,8 +114,19 @@
 <script>
 const WHATSAPP = "5581991849271"; // número que recebe as solicitações: só dígitos, com 55 + DDD. Ex.: "5581999999999"
 
+const PLANILHA = "https://script.google.com/macros/s/AKfycbzwOocjvsNjOgDpNIuj-GmDSvjNnoHgbCLIvlnDHG-tEuzfDsyqcjnPipM83pBrgl8R0g/exec"; // URL do app da web do Apps Script (termina em /exec)
+
 const $ = id => document.getElementById(id);
 let url = "";
+
+function registrar(dados){
+  if (!PLANILHA) return;
+  const corpo = JSON.stringify(dados);
+  try {
+    if (navigator.sendBeacon && navigator.sendBeacon(PLANILHA, new Blob([corpo], {type:'text/plain;charset=utf-8'}))) return;
+  } catch(e) {}
+  fetch(PLANILHA, { method:'POST', mode:'no-cors', keepalive:true, headers:{'Content-Type':'text/plain;charset=utf-8'}, body: corpo }).catch(() => {});
+}
 
 $('area').addEventListener('change', () => {
   const a = $('area').value, show = a === 'Unidade' || a === 'Outra';
@@ -158,6 +169,11 @@ $('f').onsubmit = e => {
     `*Pedido:*`,
     v('pedido')
   ].filter(x => x !== null).join('\n');
+
+  registrar({
+    protocolo: proto, nome: v('nome'), area: v('area'), qual: temQual ? v('qual') : '',
+    uso: uso.value, urgente: urg, porque: urg ? v('porque') : '', pedido: v('pedido')
+  });
 
   url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(txt)}`;
   $('proto').textContent = proto;
